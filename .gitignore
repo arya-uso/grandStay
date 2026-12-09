@@ -1,0 +1,8 @@
+# Purpose: keep local dependencies, secrets, and container state out of source control.
+node_modules/
+.env
+.env.*
+!.env.example
+wordpress/wp-content/uploads/
+*.log
+.DS_Store

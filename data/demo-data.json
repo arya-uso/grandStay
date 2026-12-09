@@ -1,0 +1,21 @@
+{
+  "campus": {
+    "name": "GrandStay Campus",
+    "tagline": "A better stay starts here.",
+    "description": "A place to gather, grow and feel at home. Everything your campus visit needs, in one place.",
+    "contact_email": "hello@grandstay.example",
+    "currency": "USD",
+    "timezone": "UTC"
+  },
+  "services": [
+    { "slug": "stay", "name": "Accommodation", "active": true, "base_price": 12900, "unit": "night", "capacity": 2 },
+    { "slug": "seminar", "name": "Seminar space", "active": true, "base_price": 18000, "unit": "day", "capacity": 50 },
+    { "slug": "office", "name": "Rental office", "active": true, "base_price": 9500, "unit": "day", "capacity": 6 }
+  ],
+  "amenities": ["Guest rooms", "Seminar spaces", "Rental offices", "Meal ordering", "Campus transport", "Flexible checkout"],
+  "sample_bookings": [
+    { "service": "stay", "title": "Campus guest room", "start_date": "2027-01-18", "end_date": "2027-01-21", "guests": 1, "location": "Room 204", "status": "confirmed", "amount": 38700 },
+    { "service": "seminar", "title": "Leadership seminar", "start_date": "2027-02-04", "end_date": "2027-02-04", "guests": 18, "location": "Seminar Hall", "status": "confirmed", "amount": 18000 }
+  ],
+  "sample_admin_metrics": { "active_delegates": 248, "occupancy_percent": 82, "arrivals_today": 36, "staff_on_campus": 42 }
+}
