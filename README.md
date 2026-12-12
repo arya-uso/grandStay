@@ -1,68 +1,61 @@
-<!-- Purpose: introduce the GrandStay project and explain how to run it locally or install it into an existing WordPress site. -->
-# GrandStay Campus
+﻿# GrandStay
 
-GrandStay is a campus services WordPress plugin with a React and Tailwind interface, a PHP REST API, and MySQL-backed bookings and service requests. The project is designed as an editable learning example: the demo copy and image live centrally, while WordPress supplies account security and the database.
+GrandStay is a React booking interface hosted as a WordPress page, with a PHP REST API and MySQL tables supplied by a WordPress plugin. It covers rooms, seminar halls and rental offices on one campus, customer bookings, scheduled canteen food orders, kitchen status updates and admin user management.
 
-## What is included
+## Stack and layout
 
-- Public campus overview and service availability search.
-- Booking requests for accommodation, seminars, and rental offices.
-- WordPress customer registration, sign-in, sign-out, password reset, and profile name editing.
-- Customer dashboard for bookings, meal/transport/checkout requests, and printable invoices.
-- Staff dashboard for bookings, customer/staff directory, arrival overview, and booking status changes.
-- WordPress plugin shortcode: `[grandstay]`.
-- Docker Compose with WordPress and MySQL for an isolated local install.
-- One demo data source at `data/demo-data.json` and local campus artwork at `data/demo-assets/campus.svg`.
-- A command history in [COMMAND_LOG.md](COMMAND_LOG.md).
+- React, Vite and plain CSS: `src/`
+- PHP WordPress plugin and REST API: `wordpress/wp-content/plugins/grandstay/`
+- Minimal WordPress theme: `wordpress/wp-content/themes/grandstay/`
+- WordPress and MySQL local services: `docker-compose.yml`
+- Relational data model: `docs/database-erd.md`
+
+Every frontend page, component, API module and PHP handler has a purpose comment. The endpoint map in [docs/API-MAP.md](docs/API-MAP.md) traces visible actions through their page/component, API wrapper and PHP route.
 
 ## Run locally
 
-Requirements: Docker with the Compose plugin, Node.js 20.19+ (or 22.12+), and npm. PHP and MySQL are provided by the WordPress and MySQL containers.
+1. Start Docker Desktop.
+2. Start the local WordPress and MySQL containers with `docker compose up -d`.
+3. Open `http://localhost:8081` and complete the WordPress first-run setup.
+4. In WordPress Admin, activate **GrandStay App** under Plugins. Activation creates the booking, listing, order and normalized role tables and seeds four campus places to browse. The plugin also migrates existing plugin tables when its schema version changes.
+5. Create a page named **GrandStay** and add the `[grandstay_app]` shortcode to its content. Publish the page.
+6. Install frontend packages with `npm install`, then build the React bundle using `npm run build`.
+7. Refresh the published WordPress page. The built assets are written into the mounted plugin directory and loaded by the shortcode.
 
-1. Build the plugin's React assets:
+For local frontend work, use `npm install` followed by `npm run dev`. Vite proxies `/wp-json` to the Docker WordPress service at `http://localhost:8081` and rewrites requests for installations without pretty permalinks, so real WordPress accounts can register and sign in while the container is running and the plugin is active. The frontend requires the WordPress API for authentication and application data. There are no preview accounts or fabricated reservations; start the Docker services and activate the plugin before signing in.
 
-   ```sh
-   npm install
-   npm run build
-   ```
+## Account setup
 
-2. Start local WordPress and MySQL:
+Public registration accepts full name, any available username, email, optional phone and password. WordPress verifies credentials against its real `wp_users` MySQL table; the GrandStay RBAC tables map each account to admin, staff or customer. The signed-in designation determines the dashboard. The first WordPress administrator is mapped to GrandStay admin. An admin can add users, change designations, and remove accounts. Create the canteen staff account from the admin dashboard.
 
-   ```sh
-   docker compose up -d
-   ```
+Customers can open larger booking and order detail dialogs, cancel an upcoming booking, cancel a food order while it is still preparing, and schedule breakfast or dinner against booking dates. The admin booking and order dialogs show the account name, email and saved phone number; admins can cancel active bookings.
 
-3. Open `http://localhost:8080`, complete WordPress's first-run setup, then activate **GrandStay Campus** under **Plugins**.
-4. Create a WordPress page, add `[grandstay]`, publish it, and open that page.
-5. To use the admin dashboard, create a WordPress account with the **GrandStay Staff** role (or use a WordPress administrator), then sign into the app.
+The interface uses a higher-contrast dark forest theme, and the home availability search filters a campus-area dropdown instead of cities.
 
-The local WordPress installer and plugin share the same origin, so browser credentials use WordPress's secure auth cookies and REST nonce. Local database passwords are for development only.
+## Frontend modules
 
-## Install in an existing WordPress site
+- `src/pages/`: `HomePage`, `LoginPage`, and customer, staff and admin dashboards.
+- `src/components/`: shared navigation, availability cards, booking/order panels and detail dialogs.
+- `src/api/`: separate `auth`, `availability`, `bookings`, `orders` and `admin` wrappers, backed by `client.js`.
+- `src/App.jsx`: route state, authenticated session and shared dashboard/dialog coordination.
+- `docs/API-MAP.md`: button and page to PHP endpoint mapping.
 
-1. Build assets with `npm run build`.
-2. Copy `wordpress/wp-content/plugins/grandstay-campus` into the existing site's `wp-content/plugins/` directory, including `assets/build/`.
-3. Copy `data/demo-data.json` into `wp-content/grandstay-data/demo-data.json` if the plugin's central-data symlink is not preserved by your deployment method.
-4. Activate the plugin and add `[grandstay]` to a page.
-5. Make sure the production WordPress host serves the page and REST API from the same origin over HTTPS. Change local DB credentials, disable public debug output, and review registration and privacy requirements before opening the service to customers.
+## REST routes
 
-Some hosting panels remove symlinks from uploaded plugin archives. The PHP reader checks the central `wp-content/grandstay-data/demo-data.json` fallback; the SVG has already been compiled into the production bundle, so it does not need to be copied separately after build.
+- `POST /wp-json/grandstay/v1/register`
+- `POST /wp-json/grandstay/v1/login`
+- `GET /wp-json/grandstay/v1/availability`
+- `GET, POST /wp-json/grandstay/v1/bookings`
+- `PATCH /wp-json/grandstay/v1/bookings/{id}` to cancel an upcoming booking or an active booking as admin
+- `GET, POST /wp-json/grandstay/v1/orders`
+- `PATCH /wp-json/grandstay/v1/orders/{id}`
+- `PATCH /wp-json/grandstay/v1/orders/{id}/cancel` to cancel a preparing order
+- `GET, POST /wp-json/grandstay/v1/admin/users`
+- `PATCH, DELETE /wp-json/grandstay/v1/admin/users/{id}`
+- `POST /wp-json/grandstay/v1/admin/listings` to add an active room, seminar hall or rental office
 
-## Documentation map
+See the [RDBMS diagram](docs/database-erd.md) for the WordPress login tables, GrandStay RBAC mapping, listings, bookings and scheduled orders.
 
-- [Architecture and flow diagram](docs/ARCHITECTURE.md)
-- [Local setup and customization](docs/SETUP.md)
-- [Database schema and editing](docs/DATABASE.md)
-- [REST API and authentication](docs/API.md)
-- [Central data and assets](docs/DATA.md)
-- [Build log](BUILD_LOG.md)
-- [Shell command history](COMMAND_LOG.md)
+## Local-only database values
 
-## Product assumptions and limits
-
-- A booking request starts as `pending`. Staff confirms it after checking operational inventory.
-- Demo capacity numbers and prices are examples. Change them in `data/demo-data.json` before use.
-- Invoices are generated as printable HTML documents that browsers can save as PDF. No payment processor is included, and the plugin never stores card numbers.
-- Password reset uses WordPress's built-in reset flow. Email delivery depends on the hosting site's mail configuration.
-- User profiles use WordPress accounts. Booking data is scoped to its owner; staff endpoints require the GrandStay staff capability or administrator permission.
-- This starter does not replace operational policies for cancellation, taxes, accessibility, attendee consent, privacy retention, or local payment compliance. Confirm these policies with the campus operator and update the project before production use.
+The compose file uses `grandstay` / `grandstay_local` for the local database user and `grandstay_root_local` for the local database root password. Set production secrets in the hosting environment instead of reusing these local values.

@@ -1,14 +1,22 @@
 <!doctype html>
+<!-- Provide the HTML shell for local Vite development; WordPress supplies the equivalent mount point. -->
 <html lang="en">
+  <!-- Set the document language for assistive technology and browsers. -->
   <head>
+    <!-- Use UTF-8 so names and symbols render consistently. -->
     <meta charset="UTF-8" />
+    <!-- Scale the responsive interface to mobile device width. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#f7f7f2" />
-    <meta name="description" content="Your stay, seminar and campus experience — all in one place." />
-    <title>GrandStay — Campus, made comfortable</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
+    <!-- Describe the booking platform in browser previews. -->
+    <meta name="description" content="GrandStay rooms, workspaces, event venues and meals." />
+    <!-- Set a welcoming browser tab title. -->
+    <title>GrandStay — A place for every plan</title>
   </head>
-  <body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>
+  <!-- Mount the React application into this root node. -->
+  <body>
+    <!-- Let React render the whole visible app inside this element. -->
+    <div id="root"></div>
+    <!-- Load the frontend entry point through Vite in development and build. -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>

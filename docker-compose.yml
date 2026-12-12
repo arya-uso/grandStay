@@ -1,40 +1,54 @@
-# Purpose: run an isolated local WordPress and MySQL stack for testing the GrandStay plugin.
+# Run the local WordPress host and its MySQL database for GrandStay development.
 services:
-  db:
-    image: mysql:8.4
-    restart: unless-stopped
-    environment:
-      MYSQL_DATABASE: ${MYSQL_DATABASE:-wordpress}
-      MYSQL_USER: ${MYSQL_USER:-wordpress}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-wordpress}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-local-root-password}
-    volumes:
-      - mysql_data:/var/lib/mysql
-    healthcheck:
-      test: ["CMD-SHELL", "mysqladmin ping -h localhost -u$${MYSQL_USER} -p$${MYSQL_PASSWORD}"]
-      interval: 5s
-      timeout: 5s
-      retries: 20
-
+  # Serve WordPress at http://localhost:8081 for local app integration.
   wordpress:
+    # Use the official WordPress image with Apache and PHP.
     image: wordpress:php8.3-apache
-    restart: unless-stopped
+    # Wait until MySQL accepts connections before starting WordPress.
     depends_on:
       db:
         condition: service_healthy
+    # Keep the development site accessible on a stable local port.
     ports:
-      - "${WORDPRESS_PORT:-8080}:80"
+      - "8081:80"
+    # Configure the WordPress database connection within the compose network.
     environment:
       WORDPRESS_DB_HOST: db:3306
-      WORDPRESS_DB_NAME: ${MYSQL_DATABASE:-wordpress}
-      WORDPRESS_DB_USER: ${MYSQL_USER:-wordpress}
-      WORDPRESS_DB_PASSWORD: ${MYSQL_PASSWORD:-wordpress}
-      WORDPRESS_DEBUG: "1"
+      WORDPRESS_DB_USER: grandstay
+      WORDPRESS_DB_PASSWORD: grandstay_local
+      WORDPRESS_DB_NAME: grandstay
+    # Mount the custom plugin and theme source into the WordPress container.
     volumes:
       - wordpress_data:/var/www/html
-      - ./wordpress/wp-content/plugins/grandstay-campus:/var/www/html/wp-content/plugins/grandstay-campus
-      - ./data:/var/www/data:ro
+      - ./wordpress/wp-content/plugins/grandstay:/var/www/html/wp-content/plugins/grandstay
+      - ./wordpress/wp-content/themes/grandstay:/var/www/html/wp-content/themes/grandstay
 
+  # Store WordPress accounts and GrandStay booking tables in MySQL.
+  db:
+    # Use the supported MySQL 8 server image.
+    image: mysql:8.0
+    # Reuse a named volume so the local WordPress install survives restarts.
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+    ports:
+      - "3307:3306"
+    # Set local-only database credentials consumed by the WordPress service.
+    environment:
+      MYSQL_DATABASE: grandstay
+      MYSQL_USER: grandstay
+      MYSQL_PASSWORD: grandstay_local
+      MYSQL_ROOT_PASSWORD: grandstay_root_local
+    # Wait for MySQL readiness before starting WordPress.
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-pgrandstay_root_local"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+
+# Keep application uploads and MySQL data across normal container restarts.
 volumes:
-  mysql_data:
+  # Store WordPress core, uploads and configuration outside the container.
   wordpress_data:
+  # Store the local MySQL database files outside the container.
+  mysql_data:

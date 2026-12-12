@@ -1,8 +1,6 @@
-# Purpose: keep local dependencies, secrets, and container state out of source control.
+# Ignore installed JavaScript packages and compiled WordPress frontend assets.
 node_modules/
+wordpress/wp-content/plugins/grandstay/assets/
+# Ignore local Docker environment overrides and database backups.
 .env
-.env.*
-!.env.example
-wordpress/wp-content/uploads/
-*.log
-.DS_Store
+*.sql
